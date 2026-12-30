@@ -19,6 +19,41 @@ from app.schemas.auth import LoginRequest, MeResponse, MembershipInfo, RefreshRe
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
 
+@router.post("/demo-bootstrap")
+def demo_bootstrap(db: Session = Depends(get_db)) -> dict:
+    """Staging-only helper to initialize schema & demo@baton.in on Neon."""
+    if settings.app_env == "production":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Disabled in production")
+
+    from app.core.database import Base, engine
+    from app.core.security import hash_password
+    from app.models import Organization, OrganizationMembership, Station, User
+    from app.models.enums import UserRole
+
+    Base.metadata.create_all(bind=engine)
+    existing = db.scalar(select(User).where(User.email == "demo@baton.in"))
+    if existing is None:
+        org = Organization(name="BATON Demo Org", slug="baton-demo-org", is_demo=True)
+        user = User(
+            email="demo@baton.in",
+            full_name="Demo Admin",
+            password_hash=hash_password("DemoPassword123!"),
+        )
+        db.add_all([org, user])
+        db.flush()
+        db.add(
+            OrganizationMembership(
+                organization_id=org.id,
+                user_id=user.id,
+                role=UserRole.ORG_ADMIN,
+                is_active=True,
+            )
+        )
+        db.add(Station(organization_id=org.id, code="BLR-HUB-01", name="Bengaluru Hub 1"))
+        db.commit()
+    return {"status": "ready"}
+
+
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, response: Response, db: Session = Depends(get_db)) -> TokenResponse:
     user = db.scalar(select(User).where(User.email == payload.email))
