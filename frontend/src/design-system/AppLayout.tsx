@@ -2,6 +2,7 @@ import {
   AlertOctagon,
   ArrowLeftRight,
   BatteryCharging,
+  BookOpen,
   ClipboardCheck,
   LayoutDashboard,
   LogOut,
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { to: "/incidents", label: "Incidents", icon: AlertOctagon },
   { to: "/reconciliation", label: "Reconciliation", icon: ClipboardCheck },
   { to: "/investigation", label: "Investigation", icon: SearchCode },
+  { to: "/walkthrough", label: "Walkthrough", icon: BookOpen },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 

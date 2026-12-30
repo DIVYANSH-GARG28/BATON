@@ -13,6 +13,7 @@ import { KioskPage } from "./features/kiosk/KioskPage";
 import { OverviewPage } from "./features/overview/OverviewPage";
 import { ReconciliationPage } from "./features/reconciliation/ReconciliationPage";
 import { SettingsPage } from "./features/settings/SettingsPage";
+import { WalkthroughPage } from "./features/walkthrough/WalkthroughPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -64,6 +65,7 @@ export function App() {
               <Route path="/incidents" element={<IncidentsPage />} />
               <Route path="/reconciliation" element={<ReconciliationPage />} />
               <Route path="/investigation" element={<InvestigationPage />} />
+              <Route path="/walkthrough" element={<WalkthroughPage />} />
               <Route path="/settings" element={<SettingsPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/overview" replace />} />
