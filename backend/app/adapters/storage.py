@@ -20,7 +20,8 @@ class LocalDevStorageAdapter:
 
     def __init__(self, base_dir: str = "local_storage") -> None:
         self.base_path = Path(base_dir)
-        self.base_path.mkdir(parents=True, exist_ok=True)
+        if os.getenv("VERCEL") != "1":
+            self.base_path.mkdir(parents=True, exist_ok=True)
 
     def put_object(self, organization_id: uuid.UUID, file_name: str, data: bytes) -> tuple[str, str]:
         checksum = hashlib.sha256(data).hexdigest()

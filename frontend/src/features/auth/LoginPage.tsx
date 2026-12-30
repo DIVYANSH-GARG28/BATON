@@ -22,6 +22,7 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -101,6 +102,17 @@ export function LoginPage() {
             className="w-full rounded bg-[#0E9F8A] hover:bg-[#08796C] disabled:opacity-50 py-2.5 text-sm font-medium text-white transition-colors"
           >
             {isSubmitting ? "Signing in..." : "Sign in"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setValue("email", "demo@baton.in");
+              setValue("password", "DemoPassword123!");
+            }}
+            className="w-full rounded border border-slate-300 bg-slate-50 hover:bg-slate-100 py-2 text-xs font-medium text-[#17242B]"
+          >
+            Fill Demo Account (Synthetic Staging Data)
           </button>
         </form>
       </div>
