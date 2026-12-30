@@ -8,6 +8,8 @@
 
 ![BATON 2.0 Live Interface](./docs/images/baton_live.png)
 
+![BATON 2.0 Kiosk Mode](./docs/images/baton_kiosk.png)
+
 ---
 
 ## Core Architecture & Invariants
