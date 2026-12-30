@@ -47,4 +47,33 @@ def test_demo_summary_idempotent_and_reset_preserves_non_demo_data():
     still_exists = db.scalar(select(Organization).where(Organization.id == non_demo_id))
     assert still_exists is not None
     assert still_exists.name == "Real Customer Org"
+
+    # 5. Battery custody-history endpoint: authorized, unauthorized, cross-tenant, not found
+    bat_1003_id = data1["scenario"]["battery_id"]
+    org_mv_id = data1["scenario"]["organization_id"]
+    r_hist = client.get(
+        f"/api/v1/batteries/{bat_1003_id}/custody-history",
+        headers={"Authorization": f"Bearer {token}", "X-Organization-Id": org_mv_id},
+    )
+    assert r_hist.status_code == 200
+    assert len(r_hist.json()["events"]) >= 1
+
+    # Unauthorized
+    assert client.get(f"/api/v1/batteries/{bat_1003_id}/custody-history").status_code == 401
+    # Cross-tenant
+    assert (
+        client.get(
+            f"/api/v1/batteries/{bat_1003_id}/custody-history",
+            headers={"Authorization": f"Bearer {token}", "X-Organization-Id": str(non_demo_id)},
+        ).status_code
+        == 403
+    )
+    # Not found
+    assert (
+        client.get(
+            f"/api/v1/batteries/{uuid.uuid4()}/custody-history",
+            headers={"Authorization": f"Bearer {token}", "X-Organization-Id": org_mv_id},
+        ).status_code
+        == 404
+    )
     db.close()

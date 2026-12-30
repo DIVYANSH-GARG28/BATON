@@ -100,7 +100,12 @@ export function DemoStoryPage() {
 
   const historyQuery = useQuery({
     queryKey: ["demo-history", scenario?.battery_id],
-    queryFn: () => apiFetch<CustodyEventItem[]>(`/api/v1/batteries/${scenario!.battery_id}/history`),
+    queryFn: async () => {
+      const res = await apiFetch<{ events: CustodyEventItem[] }>(
+        `/api/v1/batteries/${scenario!.battery_id}/custody-history`
+      );
+      return res.events ?? [];
+    },
     enabled: Boolean(scenario?.battery_id && organizationId),
   });
 
@@ -123,9 +128,10 @@ export function DemoStoryPage() {
   });
 
   const detectMutation = useMutation({
-    mutationFn: () => apiFetch<{ detected_count: number }>("/api/v1/gaps/detect", { method: "POST" }),
+    mutationFn: () => apiFetch<{ detected_count?: number; created_count?: number }>("/api/v1/gaps/detect", { method: "POST" }),
     onSuccess: (d) => {
-      setActionMsg(`Deterministic gap engine ran: ${d.detected_count} active gap(s) verified.`);
+      const count = d.detected_count ?? d.created_count ?? 0;
+      setActionMsg(`Deterministic gap engine ran: ${count} active gap(s) verified.`);
       setErrorMsg(null);
       qc.invalidateQueries({ queryKey: ["gaps", organizationId] });
     },
