@@ -1,6 +1,7 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ApiError, apiFetch } from "../../api/client";
+import { useAuth } from "../../app/AuthContext";
 import { StatusBadge } from "../../design-system/StatusBadge";
 
 interface ReconciliationResult {
@@ -11,11 +12,19 @@ interface ReconciliationResult {
 }
 
 export function ReconciliationPage() {
+  const { organizationId } = useAuth();
   const [stationId, setStationId] = useState("");
   const [batteryId, setBatteryId] = useState("");
   const [condition, setCondition] = useState("GOOD");
   const [result, setResult] = useState<ReconciliationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const batteriesQuery = useQuery({
+    queryKey: ["batteries", organizationId],
+    queryFn: () =>
+      apiFetch<Array<{ id: string; serial_number: string; qr_code: string }>>("/api/v1/batteries"),
+    enabled: Boolean(organizationId),
+  });
 
   const submitMutation = useMutation({
     mutationFn: () =>
@@ -66,13 +75,20 @@ export function ReconciliationPage() {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#627179] mb-1">Battery UUID</label>
-          <input
+          <label className="block text-xs font-medium text-[#627179] mb-1">Battery</label>
+          <select
             required
             value={batteryId}
             onChange={(e) => setBatteryId(e.target.value)}
             className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-mono"
-          />
+          >
+            <option value="">Select battery...</option>
+            {(batteriesQuery.data ?? []).map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.serial_number} ({b.qr_code})
+              </option>
+            ))}
+          </select>
         </div>
         <div>
           <label className="block text-xs font-medium text-[#627179] mb-1">Observed Condition</label>

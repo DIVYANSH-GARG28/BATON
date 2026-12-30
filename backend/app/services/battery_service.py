@@ -103,6 +103,35 @@ def register_battery(
             detail="Battery with this serial number or QR code already exists in organisation",
         )
 
+    # Auto-commission to first active station if available so battery is immediately handover-ready
+    from app.models.enums import CustodyStatus, HolderType
+    from app.models.identity import Station
+
+    first_station = db.scalar(
+        select(Station).where(Station.organization_id == organization_id, Station.is_active.is_(True))
+    )
+    if first_station is not None:
+        cust = CustodyRecord(
+            battery_id=bat.id,
+            holder_type=HolderType.STATION,
+            holder_station_id=first_station.id,
+            accountable_org_id=organization_id,
+            status=CustodyStatus.ACTIVE,
+        )
+        db.add(cust)
+        db.flush()
+        bat.current_custody_id = cust.id
+        db.add(
+            CustodyEvent(
+                battery_id=bat.id,
+                from_custody_id=None,
+                to_custody_id=cust.id,
+                actor_user_id=actor_user_id,
+                event_type="INITIAL_COMMISSIONING",
+                metadata_json={"station_id": str(first_station.id)},
+            )
+        )
+
     db.add(
         AuditLog(
             organization_id=organization_id,

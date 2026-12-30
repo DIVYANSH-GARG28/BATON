@@ -37,6 +37,7 @@ export function InvestigationPage() {
   const [actionType, setActionType] = useState("QUARANTINE_BATTERY");
   const [payloadJson, setPayloadJson] = useState("{}");
   const [approvalStatus, setApprovalStatus] = useState<string | null>(null);
+  const [detectMsg, setDetectMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const gapsQuery = useQuery({
@@ -47,8 +48,9 @@ export function InvestigationPage() {
 
   const detectMutation = useMutation({
     mutationFn: () => apiFetch<GapItem[]>("/api/v1/gaps/detect", { method: "POST" }),
-    onSuccess: () => {
+    onSuccess: (data) => {
       setError(null);
+      setDetectMsg(`Gap detection completed: ${data.length} new gap(s) detected.`);
       qc.invalidateQueries({ queryKey: ["gaps", organizationId] });
     },
     onError: (err) => setError(err instanceof ApiError ? err.message : "Gap detection failed"),
@@ -100,6 +102,12 @@ export function InvestigationPage() {
           Run Gap Detection
         </button>
       </div>
+
+      {detectMsg && (
+        <div className="rounded border border-[#0E9F8A]/30 bg-[#0E9F8A]/10 px-3 py-2 text-sm text-[#08796C]">
+          {detectMsg}
+        </div>
+      )}
 
       {error && (
         <div role="alert" className="rounded border border-[#C84646]/30 bg-[#C84646]/10 px-3 py-2 text-sm text-[#C84646]">

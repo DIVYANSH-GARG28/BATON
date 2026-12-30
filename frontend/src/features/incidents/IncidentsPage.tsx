@@ -46,6 +46,13 @@ export function IncidentsPage() {
     enabled: Boolean(organizationId),
   });
 
+  const batteriesQuery = useQuery({
+    queryKey: ["batteries", organizationId],
+    queryFn: () =>
+      apiFetch<Array<{ id: string; serial_number: string; qr_code: string }>>("/api/v1/batteries"),
+    enabled: Boolean(organizationId),
+  });
+
   const createMutation = useMutation({
     mutationFn: () =>
       apiFetch<IncidentItem>("/api/v1/incidents", {
@@ -109,13 +116,20 @@ export function IncidentsPage() {
         className="bg-white border border-slate-200 rounded p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
       >
         <div>
-          <label className="block text-xs font-medium text-[#627179] mb-1">Battery UUID</label>
-          <input
+          <label className="block text-xs font-medium text-[#627179] mb-1">Battery</label>
+          <select
             required
             value={batteryId}
             onChange={(e) => setBatteryId(e.target.value)}
             className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-mono"
-          />
+          >
+            <option value="">Select battery...</option>
+            {(batteriesQuery.data ?? []).map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.serial_number} ({b.qr_code})
+              </option>
+            ))}
+          </select>
         </div>
         <div>
           <label className="block text-xs font-medium text-[#627179] mb-1">Type</label>
