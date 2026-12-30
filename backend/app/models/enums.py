@@ -1,0 +1,131 @@
+import enum
+
+
+class UserRole(str, enum.Enum):
+    PLATFORM_ADMIN = "PLATFORM_ADMIN"
+    ORG_ADMIN = "ORG_ADMIN"
+    STATION_MANAGER = "STATION_MANAGER"
+    STATION_OPERATOR = "STATION_OPERATOR"
+    FLEET_MANAGER = "FLEET_MANAGER"
+    DRIVER = "DRIVER"
+    INVESTIGATION_MANAGER = "INVESTIGATION_MANAGER"
+
+
+class HolderType(str, enum.Enum):
+    PERSON = "PERSON"
+    STATION = "STATION"
+
+
+class CustodyStatus(str, enum.Enum):
+    ACTIVE = "ACTIVE"
+    ENDED = "ENDED"
+
+
+class BatteryLifecycleStatus(str, enum.Enum):
+    ACTIVE = "ACTIVE"
+    MAINTENANCE = "MAINTENANCE"
+    QUARANTINED = "QUARANTINED"
+    RETIRED = "RETIRED"
+    LOST = "LOST"
+
+
+class HandoverStatus(str, enum.Enum):
+    PENDING = "PENDING"
+    AWAITING_VERIFICATION = "AWAITING_VERIFICATION"
+    ACCEPTED = "ACCEPTED"
+    REFUSED = "REFUSED"
+    CANCELLED = "CANCELLED"
+    EXPIRED = "EXPIRED"
+    BLOCKED = "BLOCKED"
+
+
+class RiskLevel(str, enum.Enum):
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+    CRITICAL = "CRITICAL"
+
+
+class SignalType(str, enum.Enum):
+    QR_SCAN = "QR_SCAN"
+    OTP_CONFIRMATION = "OTP_CONFIRMATION"
+    PHOTO_EVIDENCE = "PHOTO_EVIDENCE"
+    STATION_KIOSK_CHECK = "STATION_KIOSK_CHECK"
+    SUPERVISOR_OVERRIDE = "SUPERVISOR_OVERRIDE"
+
+
+class SignalResult(str, enum.Enum):
+    PASS = "PASS"
+    FAIL = "FAIL"
+    PENDING = "PENDING"
+
+
+class IncidentType(str, enum.Enum):
+    MISSING_BATTERY = "MISSING_BATTERY"
+    DAMAGE_DISPUTE = "DAMAGE_DISPUTE"
+    CUSTODY_DISPUTE = "CUSTODY_DISPUTE"
+    IDENTITY_MISMATCH = "IDENTITY_MISMATCH"
+    RECONCILIATION_MISMATCH = "RECONCILIATION_MISMATCH"
+    UNACKNOWLEDGED_HANDOVER = "UNACKNOWLEDGED_HANDOVER"
+
+
+class IncidentSeverity(str, enum.Enum):
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+    CRITICAL = "CRITICAL"
+
+
+class IncidentStatus(str, enum.Enum):
+    OPEN = "OPEN"
+    INVESTIGATING = "INVESTIGATING"
+    AWAITING_APPROVAL = "AWAITING_APPROVAL"
+    RESOLVED = "RESOLVED"
+    ESCALATED = "ESCALATED"
+    CLOSED = "CLOSED"
+
+
+class GapType(str, enum.Enum):
+    ACKNOWLEDGMENT_GAP = "ACKNOWLEDGMENT_GAP"
+    IDENTITY_GAP = "IDENTITY_GAP"
+    CONDITION_GAP = "CONDITION_GAP"
+    RECONCILIATION_GAP = "RECONCILIATION_GAP"
+
+
+class GapStatus(str, enum.Enum):
+    OPEN = "OPEN"
+    RESOLVED = "RESOLVED"
+    DISMISSED = "DISMISSED"
+
+
+class ReconciliationStatus(str, enum.Enum):
+    IN_PROGRESS = "IN_PROGRESS"
+    MATCHED = "MATCHED"
+    MISMATCH = "MISMATCH"
+    COMPLETED = "COMPLETED"
+
+
+class AgentRunStatus(str, enum.Enum):
+    RUNNING = "RUNNING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    AI_UNAVAILABLE = "AI_UNAVAILABLE"
+
+
+class ToolCallStatus(str, enum.Enum):
+    SUCCESS = "SUCCESS"
+    ERROR = "ERROR"
+    DENIED = "DENIED"
+
+
+class ApprovalStatus(str, enum.Enum):
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+
+
+class OutboxStatus(str, enum.Enum):
+    PENDING = "PENDING"
+    PROCESSING = "PROCESSING"
+    PROCESSED = "PROCESSED"
+    FAILED = "FAILED"
