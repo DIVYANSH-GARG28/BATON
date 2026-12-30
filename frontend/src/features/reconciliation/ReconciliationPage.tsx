@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ApiError, apiFetch } from "../../api/client";
 import { useAuth } from "../../app/AuthContext";
 import { StatusBadge } from "../../design-system/StatusBadge";
+import { ButtonLoader } from "../../design-system/Loaders";
 
 interface ReconciliationResult {
   id: string;
@@ -23,6 +24,15 @@ export function ReconciliationPage() {
     queryKey: ["batteries", organizationId],
     queryFn: () =>
       apiFetch<Array<{ id: string; serial_number: string; qr_code: string }>>("/api/v1/batteries"),
+    enabled: Boolean(organizationId),
+  });
+
+  const stationsQuery = useQuery({
+    queryKey: ["stations", organizationId],
+    queryFn: () =>
+      apiFetch<Array<{ id: string; code: string; name: string; city: string | null }>>(
+        "/api/v1/stations"
+      ),
     enabled: Boolean(organizationId),
   });
 
@@ -66,13 +76,23 @@ export function ReconciliationPage() {
         className="bg-white border border-slate-200 rounded p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
       >
         <div>
-          <label className="block text-xs font-medium text-[#627179] mb-1">Station UUID</label>
-          <input
+          <label className="block text-xs font-medium text-[#627179] mb-1">Station</label>
+          <select
             required
+            aria-label="Station"
             value={stationId}
             onChange={(e) => setStationId(e.target.value)}
-            className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-mono"
-          />
+            className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
+          >
+            <option value="">
+              {stationsQuery.isLoading ? "Loading stations..." : "Select station..."}
+            </option>
+            {(stationsQuery.data ?? []).map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} ({s.code}){s.city ? ` • ${s.city}` : ""}
+              </option>
+            ))}
+          </select>
         </div>
         <div>
           <label className="block text-xs font-medium text-[#627179] mb-1">Battery</label>
@@ -104,9 +124,10 @@ export function ReconciliationPage() {
         </div>
         <button
           type="submit"
-          className="rounded bg-[#0E9F8A] hover:bg-[#08796C] text-white py-2 px-4 text-sm font-medium"
+          disabled={submitMutation.isPending}
+          className="rounded bg-[#0E9F8A] hover:bg-[#08796C] text-white py-2 px-4 text-sm font-medium disabled:opacity-50"
         >
-          Submit Observation
+          {submitMutation.isPending ? <ButtonLoader label="Submitting..." /> : "Submit Observation"}
         </button>
       </form>
 

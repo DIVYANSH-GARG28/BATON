@@ -3,13 +3,18 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./app/AuthContext";
 import { OfflineSyncProvider } from "./app/OfflineSyncContext";
 import { AppLayout } from "./design-system/AppLayout";
+import { FullPageLoader } from "./design-system/Loaders";
 import { LoginPage } from "./features/auth/LoginPage";
+import { DemoArchitecturePage } from "./features/demo/DemoArchitecturePage";
+import { DemoEntryPage } from "./features/demo/DemoEntryPage";
+import { DemoStoryPage } from "./features/demo/DemoStoryPage";
+import { DemoWalkthroughPage } from "./features/demo/DemoWalkthroughPage";
 import { BatteriesPage } from "./features/batteries/BatteriesPage";
 import { BatteryDetailPage } from "./features/batteries/BatteryDetailPage";
 import { HandoversPage } from "./features/handovers/HandoversPage";
 import { IncidentsPage } from "./features/incidents/IncidentsPage";
 import { InvestigationPage } from "./features/investigation/InvestigationPage";
-import { KioskPage } from "./features/kiosk/KioskPage";
+import { KioskLayout, KioskPage } from "./features/kiosk/KioskPage";
 import { OverviewPage } from "./features/overview/OverviewPage";
 import { ReconciliationPage } from "./features/reconciliation/ReconciliationPage";
 import { SettingsPage } from "./features/settings/SettingsPage";
@@ -27,7 +32,7 @@ const queryClient = new QueryClient({
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) {
-    return <div className="p-6 text-sm text-[#627179]">Loading session...</div>;
+    return <FullPageLoader label="Restoring session..." />;
   }
   if (!user) {
     return <Navigate to="/login" replace />;
@@ -43,14 +48,29 @@ export function App() {
           <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/demo" element={<DemoEntryPage />} />
+            <Route path="/demo/walkthrough" element={<DemoWalkthroughPage />} />
+            <Route path="/demo/architecture" element={<DemoArchitecturePage />} />
+            <Route
+              path="/demo/story"
+              element={
+                <ProtectedRoute>
+                  <DemoStoryPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/kiosk"
               element={
                 <ProtectedRoute>
-                  <KioskPage />
+                  <KioskLayout />
                 </ProtectedRoute>
               }
-            />
+            >
+              <Route index element={<KioskPage />} />
+              <Route path="handover" element={<HandoversPage />} />
+              <Route path="reconciliation" element={<ReconciliationPage />} />
+            </Route>
             <Route
               element={
                 <ProtectedRoute>

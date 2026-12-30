@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ApiError, apiFetch } from "../../api/client";
 import { useAuth } from "../../app/AuthContext";
 import { StatusBadge } from "../../design-system/StatusBadge";
+import { ButtonLoader } from "../../design-system/Loaders";
 
 interface GapItem {
   id: string;
@@ -33,12 +34,34 @@ export function InvestigationPage() {
   const qc = useQueryClient();
   const [incidentId, setIncidentId] = useState("");
   const [runResult, setRunResult] = useState<AgentRunResult | null>(null);
-  const [approvalId, setApprovalId] = useState("");
-  const [actionType, setActionType] = useState("QUARANTINE_BATTERY");
-  const [payloadJson, setPayloadJson] = useState("{}");
   const [approvalStatus, setApprovalStatus] = useState<string | null>(null);
   const [detectMsg, setDetectMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const incidentsQuery = useQuery({
+    queryKey: ["incidents", organizationId],
+    queryFn: () =>
+      apiFetch<Array<{ id: string; incident_type: string; severity: string; status: string }>>(
+        "/api/v1/incidents"
+      ),
+    enabled: Boolean(organizationId),
+  });
+
+  const approvalsQuery = useQuery({
+    queryKey: ["approvals", organizationId],
+    queryFn: () =>
+      apiFetch<
+        Array<{
+          id: string;
+          incident_id: string | null;
+          action_type: string;
+          payload_json: Record<string, unknown>;
+          status: string;
+          created_at: string;
+        }>
+      >("/api/v1/investigations/approvals"),
+    enabled: Boolean(organizationId),
+  });
 
   const gapsQuery = useQuery({
     queryKey: ["gaps", organizationId],
@@ -69,18 +92,24 @@ export function InvestigationPage() {
   });
 
   const approvalMutation = useMutation({
-    mutationFn: (decision: "APPROVED" | "REJECTED") =>
-      apiFetch<{ id: string; status: string }>(`/api/v1/investigations/approvals/${approvalId}/review`, {
+    mutationFn: (vars: {
+      id: string;
+      decision: "APPROVED" | "REJECTED";
+      action_type: string;
+      payload_json: Record<string, unknown>;
+    }) =>
+      apiFetch<{ id: string; status: string }>(`/api/v1/investigations/approvals/${vars.id}/review`, {
         method: "POST",
         body: JSON.stringify({
-          decision,
-          expected_action_type: actionType,
-          expected_payload: JSON.parse(payloadJson || "{}"),
+          decision: vars.decision,
+          expected_action_type: vars.action_type,
+          expected_payload: vars.payload_json,
         }),
       }),
     onSuccess: (data) => {
       setApprovalStatus(`Approval ${data.id}: ${data.status}`);
       setError(null);
+      qc.invalidateQueries({ queryKey: ["approvals", organizationId] });
     },
     onError: (err) => setError(err instanceof ApiError ? err.message : "Approval review failed"),
   });
@@ -96,10 +125,11 @@ export function InvestigationPage() {
         </div>
         <button
           type="button"
+          disabled={detectMutation.isPending}
           onClick={() => detectMutation.mutate()}
-          className="rounded bg-[#0E9F8A] hover:bg-[#08796C] text-white px-4 py-2 text-sm font-medium"
+          className="rounded bg-[#0E9F8A] hover:bg-[#08796C] text-white px-4 py-2 text-sm font-medium disabled:opacity-50"
         >
-          Run Gap Detection
+          {detectMutation.isPending ? <ButtonLoader label="Detecting..." /> : "Run Gap Detection"}
         </button>
       </div>
 
@@ -119,13 +149,21 @@ export function InvestigationPage() {
       <div className="bg-white border border-slate-200 rounded p-4 space-y-4">
         <h2 className="text-sm font-semibold">Agentic AI Investigation</h2>
         <div className="flex flex-col sm:flex-row gap-3">
-          <input
-            aria-label="Incident UUID for AI Investigation"
+          <select
+            aria-label="Select Incident for AI Investigation"
             value={incidentId}
             onChange={(e) => setIncidentId(e.target.value)}
-            placeholder="Incident UUID"
-            className="flex-1 rounded border border-slate-300 px-3 py-2 text-sm font-mono"
-          />
+            className="flex-1 rounded border border-slate-300 px-3 py-2 text-sm"
+          >
+            <option value="">
+              {incidentsQuery.isLoading ? "Loading incidents..." : "Select an incident..."}
+            </option>
+            {(incidentsQuery.data ?? []).map((inc) => (
+              <option key={inc.id} value={inc.id}>
+                {inc.incident_type} • {inc.severity} • {inc.status} ({inc.id.slice(0, 8)})
+              </option>
+            ))}
+          </select>
           <button
             type="button"
             disabled={!incidentId || aiRunMutation.isPending}
@@ -193,46 +231,57 @@ export function InvestigationPage() {
       {/* Human Approval Review */}
       <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
         <h2 className="text-sm font-semibold">Human Approval Gate</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input
-            aria-label="Approval Request UUID"
-            value={approvalId}
-            onChange={(e) => setApprovalId(e.target.value)}
-            placeholder="Approval UUID"
-            className="rounded border border-slate-300 px-3 py-2 text-sm font-mono"
-          />
-          <input
-            aria-label="Expected Action Type"
-            value={actionType}
-            onChange={(e) => setActionType(e.target.value)}
-            className="rounded border border-slate-300 px-3 py-2 text-sm font-mono"
-          />
-          <input
-            aria-label="Expected Payload JSON"
-            value={payloadJson}
-            onChange={(e) => setPayloadJson(e.target.value)}
-            className="rounded border border-slate-300 px-3 py-2 text-sm font-mono"
-          />
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={!approvalId}
-            onClick={() => approvalMutation.mutate("APPROVED")}
-            className="rounded bg-[#0E9F8A] text-white px-4 py-2 text-sm font-medium disabled:opacity-50"
-          >
-            Approve Action
-          </button>
-          <button
-            type="button"
-            disabled={!approvalId}
-            onClick={() => approvalMutation.mutate("REJECTED")}
-            className="rounded bg-[#C84646] text-white px-4 py-2 text-sm font-medium disabled:opacity-50"
-          >
-            Reject Action
-          </button>
-        </div>
         {approvalStatus && <p className="text-xs font-mono text-[#08796C]">{approvalStatus}</p>}
+        {(approvalsQuery.data ?? []).length === 0 ? (
+          <p className="text-xs text-[#627179]">No approval requests pending.</p>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {(approvalsQuery.data ?? []).map((req) => (
+              <div key={req.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div className="font-mono text-xs font-semibold">{req.action_type}</div>
+                  <div className="text-[11px] text-[#627179] font-mono">
+                    Status: {req.status} • ID: {req.id.slice(0, 8)}
+                  </div>
+                </div>
+                {req.status === "PENDING" && (
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={approvalMutation.isPending}
+                      onClick={() =>
+                        approvalMutation.mutate({
+                          id: req.id,
+                          decision: "APPROVED",
+                          action_type: req.action_type,
+                          payload_json: req.payload_json,
+                        })
+                      }
+                      className="rounded bg-[#0E9F8A] text-white px-3 py-1.5 text-xs font-medium disabled:opacity-50"
+                    >
+                      {approvalMutation.isPending ? <ButtonLoader label="Approving..." /> : "Approve"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={approvalMutation.isPending}
+                      onClick={() =>
+                        approvalMutation.mutate({
+                          id: req.id,
+                          decision: "REJECTED",
+                          action_type: req.action_type,
+                          payload_json: req.payload_json,
+                        })
+                      }
+                      className="rounded bg-[#C84646] text-white px-3 py-1.5 text-xs font-medium disabled:opacity-50"
+                    >
+                      {approvalMutation.isPending ? <ButtonLoader label="Rejecting..." /> : "Reject"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Open Gaps */}

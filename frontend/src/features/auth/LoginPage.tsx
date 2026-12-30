@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { ApiError } from "../../api/client";
 import { useAuth } from "../../app/AuthContext";
+import { ButtonLoader } from "../../design-system/Loaders";
 
 const loginSchema = z.object({
   email: z.string().email("Enter a valid email address"),
@@ -101,7 +102,15 @@ export function LoginPage() {
             disabled={isSubmitting}
             className="w-full rounded bg-[#0E9F8A] hover:bg-[#08796C] disabled:opacity-50 py-2.5 text-sm font-medium text-white transition-colors"
           >
-            {isSubmitting ? "Signing in..." : "Sign in"}
+            {isSubmitting ? <ButtonLoader label="Signing you in..." /> : "Sign in"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/demo")}
+            className="w-full rounded bg-[#17242B] hover:bg-[#20323A] py-2.5 text-sm font-medium text-white transition-colors"
+          >
+            Start Guided Demo (Judges)
           </button>
 
           <button

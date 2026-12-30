@@ -257,3 +257,22 @@ def review_approval(
     db.commit()
     db.refresh(req)
     return {"id": str(req.id), "status": req.status.value}
+
+
+def list_approvals(db: Session, org_ctx: OrgContext) -> list[dict]:
+    rows = db.scalars(
+        select(ApprovalRequest)
+        .where(ApprovalRequest.organization_id == org_ctx.organization_id)
+        .order_by(ApprovalRequest.created_at.desc())
+    ).all()
+    return [
+        {
+            "id": str(r.id),
+            "incident_id": str(r.incident_id) if r.incident_id else None,
+            "action_type": r.action_type,
+            "payload_json": r.payload_json,
+            "status": r.status.value,
+            "created_at": r.created_at.isoformat(),
+        }
+        for r in rows
+    ]

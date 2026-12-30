@@ -6,12 +6,14 @@ from app.core.config import settings
 
 from app.api.v1.auth import router as auth_router
 from app.api.v1.batteries import router as batteries_router
+from app.api.v1.demo import router as demo_router
 from app.api.v1.evidence import router as evidence_router
 from app.api.v1.gaps import router as gaps_router
 from app.api.v1.handovers import router as handovers_router
 from app.api.v1.incidents import router as incidents_router
 from app.api.v1.investigations import router as investigations_router
 from app.api.v1.reconciliations import router as reconciliations_router
+from app.api.v1.stations import router as stations_router
 from app.core.database import check_db_health
 
 app = FastAPI(
@@ -39,10 +41,12 @@ async def security_headers_middleware(request: Request, call_next):
 
 app.include_router(auth_router)
 app.include_router(batteries_router)
+app.include_router(demo_router)
 app.include_router(handovers_router)
 app.include_router(incidents_router)
 app.include_router(evidence_router)
 app.include_router(reconciliations_router)
+app.include_router(stations_router)
 app.include_router(gaps_router)
 app.include_router(investigations_router)
 

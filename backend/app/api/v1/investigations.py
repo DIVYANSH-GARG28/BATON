@@ -36,6 +36,14 @@ def get_run(
     return investigation_service.get_run(db, org_ctx, run_id)
 
 
+@router.get("/approvals")
+def list_approvals(
+    org_ctx: OrgContext = Depends(require_permission("incident:read")),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    return investigation_service.list_approvals(db, org_ctx)
+
+
 @router.post("/approvals/{approval_id}/review")
 def review_approval(
     approval_id: uuid.UUID,

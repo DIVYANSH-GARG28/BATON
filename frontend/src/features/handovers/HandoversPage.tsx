@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ApiError, apiFetch } from "../../api/client";
 import { useAuth } from "../../app/AuthContext";
+import { ButtonLoader } from "../../design-system/Loaders";
 import { StatusBadge } from "../../design-system/StatusBadge";
 
 interface HandoverOut {
@@ -165,9 +166,9 @@ export function HandoversPage() {
         <button
           type="submit"
           disabled={createMutation.isPending}
-          className="rounded bg-[#0E9F8A] hover:bg-[#08796C] text-white py-2.5 px-4 text-sm font-medium"
+          className="rounded bg-[#0E9F8A] hover:bg-[#08796C] text-white py-2.5 px-4 text-sm font-medium disabled:opacity-50"
         >
-          {createMutation.isPending ? "Initiating..." : "Initiate Handover"}
+          {createMutation.isPending ? <ButtonLoader label="Processing handover..." /> : "Initiate Handover"}
         </button>
       </form>
 
@@ -204,24 +205,27 @@ export function HandoversPage() {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
+              disabled={ackMutation.isPending}
               onClick={() => ackMutation.mutate()}
-              className="rounded bg-[#17242B] text-white px-4 py-2 text-sm font-medium"
+              className="rounded bg-[#17242B] text-white px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
-              Acknowledge
+              {ackMutation.isPending ? <ButtonLoader label="Acknowledging..." /> : 'Acknowledge'}
             </button>
             <button
               type="button"
+              disabled={acceptMutation.isPending}
               onClick={() => acceptMutation.mutate()}
-              className="rounded bg-[#0E9F8A] text-white px-4 py-2 text-sm font-medium"
+              className="rounded bg-[#0E9F8A] text-white px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
-              Accept Handover
+              {acceptMutation.isPending ? <ButtonLoader label="Accepting..." /> : 'Accept Handover'}
             </button>
             <button
               type="button"
+              disabled={refuseMutation.isPending}
               onClick={() => refuseMutation.mutate()}
-              className="rounded bg-[#C84646] text-white px-4 py-2 text-sm font-medium"
+              className="rounded bg-[#C84646] text-white px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
-              Refuse
+              {refuseMutation.isPending ? <ButtonLoader label="Refusing..." /> : 'Refuse'}
             </button>
           </div>
         </div>

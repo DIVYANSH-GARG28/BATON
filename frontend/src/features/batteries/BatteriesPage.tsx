@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiError, apiFetch } from "../../api/client";
 import { useAuth } from "../../app/AuthContext";
+import { ButtonLoader, PageSkeleton } from "../../design-system/Loaders";
 import { StatusBadge } from "../../design-system/StatusBadge";
 
 interface BatteryItem {
@@ -111,16 +112,16 @@ export function BatteriesPage() {
         <button
           type="submit"
           disabled={createMutation.isPending}
-          className="rounded bg-[#0E9F8A] hover:bg-[#08796C] text-white py-2 px-4 text-sm font-medium"
+          className="rounded bg-[#0E9F8A] hover:bg-[#08796C] text-white py-2 px-4 text-sm font-medium disabled:opacity-50"
         >
-          {createMutation.isPending ? "Registering..." : "Register Battery"}
+          {createMutation.isPending ? <ButtonLoader label="Registering battery..." /> : "Register Battery"}
         </button>
         {error && <p className="sm:col-span-4 text-xs text-[#C84646]">{error}</p>}
       </form>
 
       <div className="bg-white border border-slate-200 rounded overflow-x-auto">
         {batteriesQuery.isLoading ? (
-          <div className="p-6 text-sm text-[#627179]">Loading batteries...</div>
+          <PageSkeleton rows={4} />
         ) : (batteriesQuery.data ?? []).length === 0 ? (
           <div className="p-6 text-sm text-[#627179]">No batteries registered in this organisation.</div>
         ) : (

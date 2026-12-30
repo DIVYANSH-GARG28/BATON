@@ -4,12 +4,13 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { AuthProvider } from "../app/AuthContext";
 import { OfflineSyncProvider } from "../app/OfflineSyncContext";
+import { FullPageLoader, PageSkeleton, ButtonLoader } from "../design-system/Loaders";
 import { StatusBadge } from "../design-system/StatusBadge";
 import { LoginPage } from "../features/auth/LoginPage";
 import { HandoversPage } from "../features/handovers/HandoversPage";
 import { IncidentsPage } from "../features/incidents/IncidentsPage";
 import { InvestigationPage } from "../features/investigation/InvestigationPage";
-import { KioskPage } from "../features/kiosk/KioskPage";
+import { KioskLayout, KioskPage } from "../features/kiosk/KioskPage";
 
 function wrap(ui: React.ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -49,8 +50,7 @@ describe("BATON 2.0 Frontend", () => {
     expect(screen.getByText("Agentic AI Investigation")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Trigger AI Investigation" })).toBeInTheDocument();
     expect(screen.getByText("Human Approval Gate")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Approve Action" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Reject Action" })).toBeInTheDocument();
+    expect(screen.getByText("No approval requests pending.")).toBeInTheDocument();
   });
 
   it("renders IncidentsPage with incident and evidence upload forms", () => {
@@ -59,10 +59,20 @@ describe("BATON 2.0 Frontend", () => {
     expect(screen.getByRole("button", { name: "Upload Evidence" })).toBeInTheDocument();
   });
 
-  it("renders KioskPage with large station actions", () => {
-    render(wrap(<KioskPage />));
+  it("renders KioskLayout and KioskPage with large station actions", () => {
+    render(wrap(<KioskLayout />));
     expect(screen.getByText("BATON KIOSK")).toBeInTheDocument();
+    render(wrap(<KioskPage />));
     expect(screen.getByText("Start Battery Handover")).toBeInTheDocument();
     expect(screen.getByText("Station Reconciliation")).toBeInTheDocument();
+  });
+
+  it("renders accessible BATON loading components", () => {
+    render(<FullPageLoader label="Restoring session..." />);
+    expect(screen.getByText("Restoring session...")).toBeInTheDocument();
+    render(<ButtonLoader label="Signing you in..." />);
+    expect(screen.getByText("Signing you in...")).toBeInTheDocument();
+    render(<PageSkeleton rows={3} />);
+    expect(screen.getByLabelText("Loading content")).toBeInTheDocument();
   });
 });

@@ -213,3 +213,26 @@ def test_evidence_validation_checksum_tamper_and_resolved_incident_immutability(
         client.post(f"/api/v1/incidents/{inc_id}/actions", headers=h_adm, json={"action_type": "NOTE"}).status_code
         == 409
     )
+
+
+def test_station_listing_search_and_tenant_isolation(client: TestClient, db_session: Session):
+    org_a, admin_a, _, st1, st2, pwd = _setup_org(db_session)
+    org_b, admin_b, _, _, _, _ = _setup_org(db_session)
+    h_a = _headers(client, admin_a.email, pwd, org_a.id)
+    h_b = _headers(client, admin_b.email, pwd, org_b.id)
+
+    res_a = client.get("/api/v1/stations", headers=h_a)
+    assert res_a.status_code == 200
+    ids_a = {s["id"] for s in res_a.json()}
+    assert {str(st1.id), str(st2.id)} == ids_a
+
+    # Search by code
+    res_search = client.get(f"/api/v1/stations?search={st1.code}", headers=h_a)
+    assert res_search.status_code == 200
+    assert [s["id"] for s in res_search.json()] == [str(st1.id)]
+
+    # Cross-tenant isolation: org_b cannot see org_a stations
+    res_b = client.get("/api/v1/stations", headers=h_b)
+    assert res_b.status_code == 200
+    ids_b = {s["id"] for s in res_b.json()}
+    assert ids_a.isdisjoint(ids_b)

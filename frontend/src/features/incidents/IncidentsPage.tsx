@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ApiError, apiFetch } from "../../api/client";
 import { useAuth } from "../../app/AuthContext";
 import { StatusBadge } from "../../design-system/StatusBadge";
+import { ButtonLoader } from "../../design-system/Loaders";
 
 interface IncidentItem {
   id: string;
@@ -159,9 +160,10 @@ export function IncidentsPage() {
         </div>
         <button
           type="submit"
-          className="rounded bg-[#0E9F8A] hover:bg-[#08796C] text-white py-2 px-4 text-sm font-medium"
+          disabled={createMutation.isPending}
+          className="rounded bg-[#0E9F8A] hover:bg-[#08796C] text-white py-2 px-4 text-sm font-medium disabled:opacity-50"
         >
-          Report Incident
+          {createMutation.isPending ? <ButtonLoader label="Reporting..." /> : "Report Incident"}
         </button>
       </form>
 
@@ -201,9 +203,10 @@ export function IncidentsPage() {
         </div>
         <button
           type="submit"
-          className="rounded bg-[#17242B] text-white px-4 py-2 text-sm font-medium"
+          disabled={uploadEvidenceMutation.isPending}
+          className="rounded bg-[#17242B] text-white px-4 py-2 text-sm font-medium disabled:opacity-50"
         >
-          Upload Evidence
+          {uploadEvidenceMutation.isPending ? <ButtonLoader label="Uploading..." /> : "Upload Evidence"}
         </button>
         {uploadedEv && (
           <div className="text-xs font-mono text-[#08796C]">
