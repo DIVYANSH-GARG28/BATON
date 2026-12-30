@@ -1,6 +1,7 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ApiError, apiFetch } from "../../api/client";
+import { useAuth } from "../../app/AuthContext";
 import { StatusBadge } from "../../design-system/StatusBadge";
 
 interface HandoverOut {
@@ -12,12 +13,20 @@ interface HandoverOut {
 }
 
 export function HandoversPage() {
+  const { organizationId, user } = useAuth();
   const [batteryId, setBatteryId] = useState("");
   const [holderType, setHolderType] = useState<"PERSON" | "STATION">("PERSON");
   const [holderId, setHolderId] = useState("");
   const [handover, setHandover] = useState<HandoverOut | null>(null);
   const [signalType, setSignalType] = useState("OTP_CONFIRMATION");
   const [error, setError] = useState<string | null>(null);
+
+  const batteriesQuery = useQuery({
+    queryKey: ["batteries", organizationId],
+    queryFn: () =>
+      apiFetch<Array<{ id: string; serial_number: string; qr_code: string }>>("/api/v1/batteries"),
+    enabled: Boolean(organizationId),
+  });
 
   const createMutation = useMutation({
     mutationFn: () =>
@@ -105,14 +114,20 @@ export function HandoversPage() {
       >
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-medium text-[#627179] mb-1">Battery UUID</label>
-            <input
+            <label className="block text-xs font-medium text-[#627179] mb-1">Battery</label>
+            <select
               required
               value={batteryId}
               onChange={(e) => setBatteryId(e.target.value)}
-              placeholder="Battery UUID"
               className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-mono"
-            />
+            >
+              <option value="">Select a battery...</option>
+              {(batteriesQuery.data ?? []).map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.serial_number} ({b.qr_code})
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-xs font-medium text-[#627179] mb-1">Destination Type</label>
@@ -126,7 +141,18 @@ export function HandoversPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#627179] mb-1">Destination Holder UUID</label>
+            <label className="block text-xs font-medium text-[#627179] mb-1">
+              Destination Holder UUID{" "}
+              {holderType === "PERSON" && user && (
+                <button
+                  type="button"
+                  onClick={() => setHolderId(user.id)}
+                  className="text-[#0E9F8A] underline ml-1"
+                >
+                  (Use my ID)
+                </button>
+              )}
+            </label>
             <input
               required
               value={holderId}

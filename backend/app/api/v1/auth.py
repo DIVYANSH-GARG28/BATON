@@ -49,7 +49,33 @@ def demo_bootstrap(db: Session = Depends(get_db)) -> dict:
                 is_active=True,
             )
         )
-        db.add(Station(organization_id=org.id, code="BLR-HUB-01", name="Bengaluru Hub 1"))
+        st = Station(organization_id=org.id, code="BLR-HUB-01", name="Bengaluru Hub 1")
+        db.add(st)
+        db.flush()
+
+        from app.models.custody import Battery, CustodyRecord
+        from app.models.enums import CustodyStatus, HolderType
+
+        for idx in (1, 2):
+            bat = Battery(
+                organization_id=org.id,
+                serial_number=f"BAT-DEMO-00{idx}",
+                qr_code=f"QR-DEMO-00{idx}",
+                battery_type="LFP_48V",
+                is_demo=True,
+            )
+            db.add(bat)
+            db.flush()
+            cust = CustodyRecord(
+                battery_id=bat.id,
+                holder_type=HolderType.STATION,
+                holder_station_id=st.id,
+                accountable_org_id=org.id,
+                status=CustodyStatus.ACTIVE,
+            )
+            db.add(cust)
+            db.flush()
+            bat.current_custody_id = cust.id
         db.commit()
     return {"status": "ready"}
 
